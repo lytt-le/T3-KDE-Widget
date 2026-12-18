@@ -1,0 +1,18 @@
+{
+    "KPackageStructure": "Plasma/Applet",
+    "KPlugin": {
+        "Id": "com.github.lyttle.t3mini",
+        "Name": "T3 Mini",
+        "Description": "Your T3 Code projects and threads in a panel popup",
+        "Icon": "t3-code-x86_64",
+        "Version": "1.0",
+        "License": "MIT",
+        "Category": "Utilities",
+        "Authors": [
+            {
+                "Name": "lyttle"
+            }
+        ]
+    },
+    "X-Plasma-API-Minimum-Version": "6.0"
+}

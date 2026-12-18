@@ -1,0 +1,41 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<kcfg xmlns="http://www.kde.org/standards/kcfg/1.0"
+      xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+      xsi:schemaLocation="http://www.kde.org/standards/kcfg/1.0
+                          http://www.kde.org/standards/kcfg/1.0/kcfg.xsd">
+    <kcfgfile name=""/>
+    <group name="General">
+        <entry name="serverUrl" type="String">
+            <label>T3 server address; blank finds the running desktop app's server</label>
+            <default></default>
+        </entry>
+        <entry name="t3Command" type="String">
+            <label>The t3 command, used to pair the widget with the server</label>
+            <default>~/.t3/bin/t3</default>
+        </entry>
+        <entry name="autoStart" type="Bool">
+            <label>Start T3's server in the background when the popup opens and nothing is running</label>
+            <default>true</default>
+        </entry>
+        <entry name="popupWidth" type="Int">
+            <label>Popup width in grid units</label>
+            <default>52</default>
+        </entry>
+        <entry name="popupHeight" type="Int">
+            <label>Popup height in grid units</label>
+            <default>40</default>
+        </entry>
+        <entry name="zoom" type="Int">
+            <label>Page zoom in percent</label>
+            <default>90</default>
+        </entry>
+        <entry name="unloadAfterMinutes" type="Int">
+            <label>Free the page's memory after the popup has been closed this many minutes; 0 keeps it loaded</label>
+            <default>10</default>
+        </entry>
+        <entry name="keepOpen" type="Bool">
+            <label>Keep the popup open when clicking elsewhere</label>
+            <default>false</default>
+        </entry>
+    </group>
+</kcfg>

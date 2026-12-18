@@ -1,0 +1,10 @@
+#!/bin/sh
+# Opens T3 Code. Installed as ~/.local/bin/t3-open and used by the T3 Code
+# launcher entry: when the T3 Mini widget is running T3's server in the
+# background, this hands ~/.t3 back to the app first (asking before
+# interrupting running threads). Without the widget it just starts the app.
+helper="$HOME/.local/share/plasma/plasmoids/com.github.lyttle.t3mini/contents/code/t3mini.py"
+if [ -f "$helper" ]; then
+    exec python3 -I "$helper" open -- "$@"
+fi
+exec "$HOME/.local/bin/T3-Code-x86_64.AppImage" "$@"
