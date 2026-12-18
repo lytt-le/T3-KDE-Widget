@@ -18,12 +18,12 @@
             <default>true</default>
         </entry>
         <entry name="popupWidth" type="Int">
-            <label>Popup width in grid units</label>
-            <default>52</default>
+            <label>Popup width in grid units; 0 makes it 47% of the height</label>
+            <default>0</default>
         </entry>
         <entry name="popupHeight" type="Int">
-            <label>Popup height in grid units</label>
-            <default>40</default>
+            <label>Popup height in grid units; 0 makes it three quarters of the screen height</label>
+            <default>0</default>
         </entry>
         <entry name="zoom" type="Int">
             <label>Page zoom in percent</label>
@@ -32,6 +32,10 @@
         <entry name="unloadAfterMinutes" type="Int">
             <label>Free the page's memory after the popup has been closed this many minutes; 0 keeps it loaded</label>
             <default>10</default>
+        </entry>
+        <entry name="snapToEdge" type="Bool">
+            <label>Open the popup against the screen edge nearest the icon</label>
+            <default>true</default>
         </entry>
         <entry name="keepOpen" type="Bool">
             <label>Keep the popup open when clicking elsewhere</label>

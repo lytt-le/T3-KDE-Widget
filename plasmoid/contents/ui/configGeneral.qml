@@ -11,25 +11,26 @@ KCM.SimpleKCM {
     property alias cfg_popupHeight: heightBox.value
     property alias cfg_zoom: zoomBox.value
     property alias cfg_keepOpen: keepOpenBox.checked
+    property alias cfg_snapToEdge: snapBox.checked
     property alias cfg_unloadAfterMinutes: unloadBox.value
 
     Kirigami.FormLayout {
         QQC2.SpinBox {
             id: widthBox
             Kirigami.FormData.label: i18n("Popup width:")
-            from: 20
+            from: 0
             to: 120
-            textFromValue: function (value) { return i18n("%1 units", value); }
-            valueFromText: function (text) { return parseInt(text); }
+            textFromValue: function (value) { return value === 0 ? i18n("Automatic") : i18n("%1 units", value); }
+            valueFromText: function (text) { return parseInt(text) || 0; }
         }
 
         QQC2.SpinBox {
             id: heightBox
             Kirigami.FormData.label: i18n("Popup height:")
-            from: 15
+            from: 0
             to: 90
-            textFromValue: function (value) { return i18n("%1 units", value); }
-            valueFromText: function (text) { return parseInt(text); }
+            textFromValue: function (value) { return value === 0 ? i18n("Automatic") : i18n("%1 units", value); }
+            valueFromText: function (text) { return parseInt(text) || 0; }
         }
 
         QQC2.SpinBox {
@@ -40,6 +41,11 @@ KCM.SimpleKCM {
             stepSize: 5
             textFromValue: function (value) { return value + "%"; }
             valueFromText: function (text) { return parseInt(text); }
+        }
+
+        QQC2.CheckBox {
+            id: snapBox
+            text: i18n("Open against the nearest screen edge")
         }
 
         QQC2.CheckBox {

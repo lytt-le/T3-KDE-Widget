@@ -93,8 +93,9 @@ apply it, or put it in `~/.t3/userdata/themes/` and choose it in T3's settings.
 
 | Setting | Default |
 |---|---|
-| Popup width / height | 52 × 40 grid units |
+| Popup width / height | automatic: three quarters of the screen height, 47% of that wide (Plasma remembers a size you drag the popup to) |
 | Zoom | 90% |
+| Open against the nearest screen edge | on |
 | Keep open when clicking elsewhere | off (also in the right-click menu) |
 | Free memory after closed for | 10 minutes (0 = never) |
 | Start T3 in the background when it isn't running | on |

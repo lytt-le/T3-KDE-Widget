@@ -298,5 +298,6 @@ PlasmoidItem {
     signal reloadRequested()
     signal repairRequested()
 
+    compactRepresentation: CompactRepresentation {}
     fullRepresentation: FullRepresentation {}
 }

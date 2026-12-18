@@ -1,5 +1,6 @@
 import QtQuick
 import QtQuick.Layouts
+import QtQuick.Window
 import QtWebEngine
 import org.kde.plasma.plasmoid
 import org.kde.plasma.components as PlasmaComponents
@@ -8,10 +9,21 @@ import org.kde.kirigami as Kirigami
 Item {
     id: full
 
-    Layout.preferredWidth: Kirigami.Units.gridUnit * Plasmoid.configuration.popupWidth
-    Layout.preferredHeight: Kirigami.Units.gridUnit * Plasmoid.configuration.popupHeight
-    Layout.minimumWidth: Kirigami.Units.gridUnit * 20
-    Layout.minimumHeight: Kirigami.Units.gridUnit * 15
+    // Automatic size (a setting of 0) is phone-shaped: three quarters of the
+    // height of the screen the panel is on, and 47% of that wide. T3 uses its
+    // mobile layout there.
+    readonly property real screenHeight: Plasmoid.containment && Plasmoid.containment.screenGeometry.height > 0
+        ? Plasmoid.containment.screenGeometry.height : Screen.height
+    readonly property real autoHeight: Math.round(screenHeight * 0.75)
+
+    Layout.preferredWidth: Plasmoid.configuration.popupWidth > 0
+        ? Kirigami.Units.gridUnit * Plasmoid.configuration.popupWidth
+        : Math.round(autoHeight * 0.47)
+    Layout.preferredHeight: Plasmoid.configuration.popupHeight > 0
+        ? Kirigami.Units.gridUnit * Plasmoid.configuration.popupHeight
+        : autoHeight
+    Layout.minimumWidth: Kirigami.Units.gridUnit * 12
+    Layout.minimumHeight: Kirigami.Units.gridUnit * 12
 
     // Cookies (the T3 browser session) and local storage live in this
     // profile, under ~/.local/share/plasmashell/QtWebEngine/t3mini, so the
@@ -123,6 +135,21 @@ Item {
         }
     }
 
+    // Lines the popup up with a marker at the panel's end instead of the
+    // icon, so it opens flush against the nearest screen edge.
+    function snapToEdge() {
+        var win = full.Window.window;
+        var compact = root.compactRepresentationItem;
+        if (!Plasmoid.configuration.snapToEdge || !win || !compact || !compact.edgeAnchor
+                || win.visualParent === undefined) {
+            return;
+        }
+        compact.edgeAnchor.place();
+        win.visualParent = compact.edgeAnchor;
+    }
+
+    Window.onWindowChanged: snapToEdge()
+
     function loadServer() {
         if (!view || root.serverUrl === "" || sameOrigin(view.url)) {
             return;
@@ -148,6 +175,9 @@ Item {
             }
         }
         function onExpandedChanged() {
+            if (root.expanded) {
+                full.snapToEdge();
+            }
             if (root.expanded && view) {
                 view.forceActiveFocus();
             }
