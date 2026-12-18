@@ -14,8 +14,8 @@ PlasmoidItem {
     // Who owns the T3 home: "app" (desktop app), "headless" (our background
     // server), or "none".
     property string serverOwner: "none"
-    // The background server is started at most once per popup open, so a
-    // failing start doesn't loop.
+    // After a failed start, the background server isn't tried again until the
+    // popup is reopened, so a failing start doesn't loop.
     property bool startTried: false
     property string serverUrl: ""
     property string errorText: ""
@@ -135,6 +135,9 @@ PlasmoidItem {
                 errorText = i18n("The background server didn't start. Details are in ~/.local/state/t3mini/t3mini.log.");
                 return;
             }
+            // Only a failed start blocks another try; a server that started
+            // and later went away may be restarted.
+            startTried = false;
             discover();
         });
     }
@@ -146,31 +149,83 @@ PlasmoidItem {
         });
     }
 
-    function probe(origin) {
+    // Calls cb(true) if a T3 server answers at origin.
+    function checkUp(origin, cb) {
         var xhr = new XMLHttpRequest();
         xhr.timeout = 3000;
         xhr.onreadystatechange = function () {
-            if (xhr.readyState !== XMLHttpRequest.DONE) {
-                return;
-            }
-            if (xhr.status === 200) {
-                var changed = serverUrl !== origin;
-                serverUrl = origin;
-                state_ = "ready";
-                if (changed) {
-                    pairTried = false;
-                }
-            } else {
-                state_ = "offline";
+            if (xhr.readyState === XMLHttpRequest.DONE) {
+                cb(xhr.status === 200);
             }
         };
         xhr.open("GET", origin + "/api/auth/session");
         xhr.send();
     }
 
+    function probe(origin) {
+        checkUp(origin, function (up) {
+            if (!up) {
+                state_ = "offline";
+                return;
+            }
+            var changed = serverUrl !== origin;
+            var wasDown = state_ !== "ready";
+            serverUrl = origin;
+            state_ = "ready";
+            if (changed) {
+                pairTried = false;
+            }
+            if (wasDown) {
+                // The page may be showing an error or a dead connection from
+                // before; reload it now that a server answers.
+                serverBack();
+            }
+        });
+    }
+
+    // Something failed: find out whether T3 is still there, and start the
+    // background server if nothing owns the T3 home.
+    function recover() {
+        errorText = "";
+        pairTried = false;
+        state_ = "searching";
+        discover();
+    }
+
+    // When the popup opens, and every few seconds while it is open, make sure
+    // the server is still there: closing the T3 app takes its server with it.
+    function checkHealth() {
+        if (state_ !== "ready" || serverUrl === "") {
+            return;
+        }
+        checkUp(serverUrl, function (up) {
+            if (!up && state_ === "ready") {
+                recover();
+            }
+        });
+    }
+
+    Timer {
+        interval: 5000
+        repeat: true
+        running: root.expanded && root.state_ === "ready"
+        onTriggered: root.checkHealth()
+    }
+
     // ---- pairing --------------------------------------------------------
 
     function pair(view) {
+        // A page that can't find its session may simply have lost its server.
+        checkUp(serverUrl, function (up) {
+            if (up) {
+                pairNow(view);
+            } else {
+                recover();
+            }
+        });
+    }
+
+    function pairNow(view) {
         if (pairTried) {
             errorText = i18n("Could not sign in to T3 Code. Use “Pair Again” from the widget's right-click menu.");
             return;
@@ -233,6 +288,8 @@ PlasmoidItem {
             unloaded = false;
             if (state_ !== "ready") {
                 discover();
+            } else {
+                checkHealth();
             }
         } else {
             startTried = false;
@@ -296,6 +353,7 @@ PlasmoidItem {
     ]
 
     signal reloadRequested()
+    signal serverBack()
     signal repairRequested()
 
     compactRepresentation: CompactRepresentation {}

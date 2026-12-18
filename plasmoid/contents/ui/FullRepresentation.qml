@@ -77,7 +77,7 @@ Item {
             onLoadingChanged: function (info) {
                 if (info.status !== WebEngineView.LoadSucceededStatus) {
                     if (info.status === WebEngineView.LoadFailedStatus && !info.url.toString().startsWith("about:")) {
-                        root.discover();
+                        root.recover();
                     }
                     return;
                 }
@@ -160,6 +160,11 @@ Item {
     Connections {
         target: root
         function onServerUrlChanged() { full.loadServer(); }
+        function onServerBack() {
+            if (view && root.serverUrl !== "") {
+                view.url = full.sameOrigin(root.lastUrl) ? root.lastUrl : root.serverUrl + "/";
+            }
+        }
         function onReloadRequested() {
             root.errorText = "";
             if (root.serverUrl === "") {
@@ -236,13 +241,12 @@ Item {
         icon.name: "dialog-error"
         text: i18n("Couldn't connect")
         explanation: root.errorText
+        // Checks for the server again (starting the background one if T3 is
+        // closed) and reloads; signing in again follows if it's still needed.
         helpfulAction: Kirigami.Action {
-            text: i18n("Pair Again")
-            icon.name: "network-connect"
-            onTriggered: {
-                root.pairTried = false;
-                root.repairRequested();
-            }
+            text: i18n("Retry")
+            icon.name: "view-refresh"
+            onTriggered: root.recover()
         }
     }
 }
